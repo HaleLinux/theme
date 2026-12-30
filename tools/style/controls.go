@@ -2,10 +2,19 @@ package style
 
 // Controls: weight speaks. What rests is thin, what has the focus is heavy.
 
-func flat(l ...Layer) Frame { return Frame{Corner: 6, Center: 6, Layers: l} }
+func flat(l ...Layer) Frame {
+	size := 6.0
+	for _, one := range l {
+		if one.Side == "" {
+			size = corner(size, one.Radius)
+		}
+	}
+	return Frame{Corner: size, Center: 6, Layers: l}
+}
 
 // button is a quiet block. It has no outline: a box around a word is a key of the keyboard.
 func button(d *Doc) {
+	radius := d.shape.Control
 	d.Frame("normal-", flat(Layer{Paint: block, Radius: radius}))
 	d.Frame("mask-normal-", flat(Layer{Paint: ink, Radius: radius}))
 	d.Frame("hover-", flat(Layer{Paint: block, Radius: radius}))
@@ -21,13 +30,17 @@ func button(d *Doc) {
 	d.Margins("hover-", 0, 0, 0, 0)
 	// The focus ring lies one pixel outside the button, so that it does not touch what is in it.
 	for _, p := range []string{"focus-", "toolbutton-focus-"} {
-		d.Frame(p, Frame{Corner: 8, Center: 6, Layers: []Layer{{Paint: focus, Radius: radius + 1, Ring: 2}}})
+		d.Frame(p, Frame{Corner: corner(8, radius+1), Center: 6, Layers: []Layer{{Paint: focus, Radius: radius + 1, Ring: 2}}})
 		d.Margins(p, 1, 1, 1, 1)
 	}
 }
 
-// field is a line to write on.
+// field is a line to write on, or a block to write in.
 func field(d *Doc) {
+	if d.shape.Boxed {
+		boxedField(d)
+		return
+	}
 	line := func(p Paint, w float64) Frame {
 		return Frame{Corner: 6, Center: 6, Layers: []Layer{{Paint: clear}, {Paint: p, Side: "bottom", Width: w}}}
 	}
@@ -43,7 +56,23 @@ func field(d *Doc) {
 	}
 }
 
+func boxedField(d *Doc) {
+	radius := d.shape.Control
+	ring := func(p Paint, w float64) Frame { return flat(Layer{Paint: p, Radius: radius, Ring: w}) }
+	d.Frame("base-", flat(Layer{Paint: block, Radius: radius}))
+	d.Frame("hover-", ring(border, 1))
+	d.Frame("focus-", ring(focus, 2))
+	d.Frame("focusframe-", ring(focus, 2))
+	d.Hint("hint-stretch-borders", 4, 4)
+	d.Hint("hint-focus-over-base", 4, 4)
+	d.Margins("base-", 6, 8, 6, 8)
+	for _, p := range []string{"hover-", "focus-", "focusframe-"} {
+		d.Margins(p, 0, 0, 0, 0)
+	}
+}
+
 func row(d *Doc) {
+	radius := d.shape.Control
 	d.Frame("normal-", flat(Layer{Paint: clear}))
 	d.Frame("hover-", flat(Layer{Paint: block, Radius: radius}))
 	d.Frame("pressed-", flat(Layer{Paint: chosen, Radius: radius}))
@@ -56,6 +85,7 @@ func row(d *Doc) {
 }
 
 func item(d *Doc) {
+	radius := d.shape.Control
 	d.Frame("normal-", flat(Layer{Paint: clear}))
 	d.Frame("hover-", flat(Layer{Paint: block, Radius: radius}))
 	d.Frame("selected-", flat(Layer{Paint: chosen, Radius: radius}))
@@ -64,6 +94,7 @@ func item(d *Doc) {
 }
 
 func menuItem(d *Doc) {
+	radius := d.shape.Control
 	d.Frame("normal-", flat(Layer{Paint: clear}))
 	d.Frame("hover-", flat(Layer{Paint: block, Radius: radius}))
 	d.Frame("pressed-", flat(Layer{Paint: chosen, Radius: radius}))
@@ -94,6 +125,7 @@ func tabs(d *Doc) {
 // tasks: the program in use stands on a heavy line, the others on a thin one. The line is on the
 // side of the screen's edge.
 func tasks(d *Doc) {
+	radius := d.shape.Control
 	for _, t := range []struct{ prefix, side string }{{"", "bottom"}, {"north-", "top"}, {"west-", "left"}, {"east-", "right"}} {
 		under := func(p Paint, w float64) Layer { return Layer{Paint: p, Side: t.side, Width: w} }
 		d.Frame(t.prefix+"normal-", flat(Layer{Paint: clear}, under(border, 2)))

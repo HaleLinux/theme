@@ -43,8 +43,10 @@ func run(root, globals string) error {
 	for _, s := range schemes {
 		files["share/color-schemes/"+s.ID+".colors"] = s.File()
 	}
-	for name, data := range style.Files(schemes[0]) {
-		files["share/plasma/desktoptheme/hale/"+name] = data
+	for _, shape := range style.Shapes {
+		for name, data := range style.Files(schemes[0], shape) {
+			files["share/plasma/desktoptheme/"+shape.ID+"/"+name] = data
+		}
 	}
 	for _, i := range ink.Both(t) {
 		if files["share/org.kde.syntax-highlighting/themes/hale-"+i.Mood+".theme"], err = i.Editor(); err != nil {

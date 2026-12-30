@@ -1,4 +1,4 @@
-// Package style draws the Plasma style "hale": the sheets, fields, buttons and small signs of
+// Package style draws the Plasma styles "hale", "hale-tan", "hale-ada" and "hale-pano": the sheets, fields, buttons and small signs of
 // Plasma's own surfaces. Every colour is a class of the colour scheme, so night and day share it.
 //
 // KSvg takes single elements out of a file by their id and measures them by their bounds. A frame is
@@ -31,6 +31,9 @@ type Doc struct {
 	body, defs       strings.Builder
 	x, y, row, width float64
 	IDs              []string
+	shape            Shape
+	// blurred is set for the variant that Plasma takes while the window manager blurs what is behind.
+	blurred bool
 }
 
 const shelf = 320

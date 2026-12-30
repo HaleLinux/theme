@@ -14,7 +14,6 @@ build: generate
 		d=$(SHARE)/plasma/look-and-feel/org.halelinux.$$m.desktop; \
 		install -d $$d && cp -r lookandfeel/common/. lookandfeel/$$m/. $$d/ || exit 1; \
 	done
-	install -m644 style/metadata.json style/plasmarc $(SHARE)/plasma/desktoptheme/hale/
 	install -d $(SHELL_PACKAGE)/contents
 	cp -r shell/. $(SHELL_PACKAGE)/
 	@# Plasma looks for update scripts only below the shell's own name.

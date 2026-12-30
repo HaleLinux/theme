@@ -11,6 +11,8 @@ type Shadow struct {
 	Blur    float64 // twice the standard deviation, as in CSS
 	Down    float64
 	Opacity float64
+	// Radius is that of the sheet above it.
+	Radius float64
 }
 
 // The shadow is black at night and by day, as light does not follow the colour scheme.
@@ -21,11 +23,12 @@ func (d *Doc) Shadow(prefix string, s Shadow) {
 	sigma := s.Blur / 2
 	out := math.Ceil(2.2 * sigma) // beyond this nothing can be seen
 	in := math.Ceil(1.6 * sigma)  // the radius of a blurred corner; sheets are at least twice as large
-	size := out + in
 	// Under the sheet nothing is drawn, so that it does not shine through a translucent one. The
 	// shadow starts a little inside the edge to leave no light seam.
 	const under = 2
 	side, top, bottom := out+under, out-s.Down+under, out+s.Down+under
+	in = max(in, s.Down+under+s.Radius) // the corner part has to hold the round corner that is cut out
+	size := out + in
 	id := strings.TrimSuffix(prefix, "-")
 	var b strings.Builder
 	const steps = 12
@@ -56,7 +59,7 @@ func (d *Doc) Shadow(prefix string, s Shadow) {
 			}
 			return p.String()
 		}
-		const r = radius
+		r := s.Radius
 		d.Element(prefix+name, size, size, fmt.Sprintf(`<path d="M%sL%sL%sL%sQ%s %sL%sL%sZ" fill="url(#%s)"/>`,
 			place(point{0, 0}), place(point{size, 0}), place(point{size, depth}), place(point{side + r, depth}),
 			place(point{side, depth}), place(point{side, depth + r}), place(point{side, size}), place(point{0, size}), g))

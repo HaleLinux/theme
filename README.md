@@ -9,7 +9,7 @@ offers. No packaged file is changed.
 | `lookandfeel/` | `/usr/share/plasma/look-and-feel/org.halelinux.{gece,gunduz}.desktop` | the two moods, with the sign of Hale as start screen, the same still picture with which the login screen ends |
 | `shell/` | `/usr/share/plasma/shells/org.halelinux.desktop` | the shell package: lock screen and end of the session; the rest falls back to Plasma's |
 | `switcher/` | `/usr/share/kwin/tabbox/hale` | Alt+Tab |
-| `style/`, `tools/style/` | `/usr/share/plasma/desktoptheme/hale` | sheets, buttons, lines, sliders, tray; the colours come from the scheme |
+| `tools/style/` | `/usr/share/plasma/desktoptheme/hale`, `hale-tan`, `hale-ada`, `hale-pano` | sheets, buttons, lines, sliders, tray; the colours come from the scheme, `shape.go` holds what the desktops differ in |
 | `defaults/xdg/` | `/usr/share/hale/xdg` | settings of KDE programs |
 | `defaults/skel/` | `/etc/skel` | what KDE only reads from the home directory: places, views, sizes; a change reaches new people only |
 | `defaults/kxmlgui5/` | `/usr/share/kxmlgui5` | Dolphin's toolbar, a copy; `make check` says when Dolphin has changed |

@@ -1,20 +1,26 @@
 package style
 
 import (
+	"strings"
+
 	"github.com/HaleLinux/theme/tools/scheme"
 )
 
-// Files draws the whole style. The keys are paths inside the style's directory. What is missing here
+// Files draws one whole style. The keys are paths inside the style's directory. What is missing here
 // (icons of the edit mode, sticky notes, old meters) KSvg takes from Plasma's own style.
-func Files(s scheme.Scheme) map[string][]byte {
+func Files(s scheme.Scheme, shape Shape) map[string][]byte {
 	classes := Classes(s)
 	out := map[string][]byte{}
 	add := func(draw func(*Doc), names ...string) {
-		var d Doc
-		draw(&d)
-		data := d.Bytes(classes)
-		for _, n := range names {
-			out[n+".svg"] = data
+		for _, blurred := range []bool{false, true} {
+			d := Doc{shape: shape, blurred: blurred}
+			draw(&d)
+			data := d.Bytes(classes)
+			for _, n := range names {
+				if strings.HasPrefix(n, "translucent/") == blurred {
+					out[n+".svg"] = data
+				}
+			}
 		}
 	}
 	// Plasma asks for these in the variants "solid", "opaque" and "translucent" too, by full name.
@@ -51,5 +57,7 @@ func Files(s scheme.Scheme) map[string][]byte {
 	add(arrows, "widgets/arrows")
 	add(busy, "widgets/busywidget")
 	add(clock, "widgets/clock")
+	out["plasmarc"] = shape.effects()
+	out["metadata.json"] = shape.metadata()
 	return out
 }

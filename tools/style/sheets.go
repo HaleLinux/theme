@@ -1,35 +1,46 @@
 package style
 
+import "math"
+
 // Sheets are the surfaces content stands on: popups, notices, tips and widgets.
 
-const radius = 5
-
-func sheetFrame(fill Paint) Frame {
-	return Frame{Corner: 8, Center: 8, Layers: []Layer{
+func sheetFrame(fill Paint, radius float64) Frame {
+	return Frame{Corner: corner(8, radius), Center: 8, Layers: []Layer{
 		{Paint: fill, Radius: radius},
 		{Paint: hairline, Radius: radius, Ring: 1},
 	}}
 }
 
-func (d *Doc) sheet(fill Paint, margin float64, shadow Shadow) {
-	d.Frame("", sheetFrame(fill))
+// sheet draws a surface; the margin grows with round corners, so that nothing stands in them.
+func (d *Doc) sheet(fill Paint, radius, margin float64, shadow Shadow) {
+	margin = max(margin, math.Ceil(radius/2))
+	d.Frame("", sheetFrame(fill, radius))
 	d.Hint("hint-stretch-borders", 4, 4)
 	d.Margins("", margin, margin, margin, margin)
-	d.Frame("mask-", Frame{Corner: 8, Center: 8, Layers: []Layer{{Paint: sheet, Radius: radius}}})
+	d.Frame("mask-", Frame{Corner: corner(8, radius), Center: 8, Layers: []Layer{{Paint: sheet, Radius: radius}}})
+	shadow.Radius = radius
 	d.Shadow("shadow-", shadow)
 }
 
-func dialog(d *Doc)  { d.sheet(sheet, 10, Shadow{Blur: 40, Down: 12, Opacity: 0.3}) }
-func tooltip(d *Doc) { d.sheet(sheet, 8, Shadow{Blur: 14, Down: 4, Opacity: 0.24}) }
+// ground is the paint of a sheet: translucent only where Plasma says that something blurs what is behind it.
+func (d *Doc) ground() Paint {
+	if d.blurred && d.shape.Glass > 0 {
+		return Paint{sheet.Class, d.shape.Glass}
+	}
+	return sheet
+}
+
+func dialog(d *Doc)  { d.sheet(d.ground(), d.shape.Sheet, 10, Shadow{Blur: 40, Down: 12, Opacity: 0.3}) }
+func tooltip(d *Doc) { d.sheet(d.ground(), d.shape.Tip, 8, Shadow{Blur: 14, Down: 4, Opacity: 0.24}) }
 
 // widget is the background of a widget on the desktop. Its shadow is drawn by the style, inside the
 // room that the insets give.
 func widget(d *Doc) {
-	d.sheet(sheet, 14, Shadow{Blur: 24, Down: 6, Opacity: 0.24})
+	d.sheet(d.ground(), d.shape.Sheet, 14, Shadow{Blur: 24, Down: 6, Opacity: 0.24})
 }
 
 func translucentWidget(d *Doc) {
-	d.sheet(Paint{"TooltipBackground", 0.86}, 12, Shadow{Blur: 24, Down: 6, Opacity: 0.18})
+	d.sheet(Paint{"TooltipBackground", 0.86}, d.shape.Sheet, 12, Shadow{Blur: 24, Down: 6, Opacity: 0.18})
 }
 
 // panel is invisible: the strip stands on the horizon line and has no background of its own.
@@ -58,10 +69,12 @@ func toolbar(d *Doc) {
 }
 
 func groupFrame(d *Doc) {
+	radius := d.shape.Control
+	size := corner(6, radius)
 	line := Layer{Paint: hairline, Radius: radius, Ring: 1}
-	d.Frame("plain-", Frame{Corner: 6, Center: 6, Layers: []Layer{line}})
-	d.Frame("raised-", Frame{Corner: 6, Center: 6, Layers: []Layer{{Paint: Paint{"Text", 0.04}, Radius: radius}, line}})
-	d.Frame("sunken-", Frame{Corner: 6, Center: 6, Layers: []Layer{line}})
+	d.Frame("plain-", Frame{Corner: size, Center: 6, Layers: []Layer{line}})
+	d.Frame("raised-", Frame{Corner: size, Center: 6, Layers: []Layer{{Paint: Paint{"Text", 0.04}, Radius: radius}, line}})
+	d.Frame("sunken-", Frame{Corner: size, Center: 6, Layers: []Layer{line}})
 	d.Hint("hint-stretch-borders", 4, 4)
 	for _, p := range []string{"plain-", "raised-", "sunken-"} {
 		d.Margins(p, 8, 8, 8, 8)

@@ -19,12 +19,21 @@ func files(t *testing.T) map[string][]byte {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return Files(scheme.Both(tk)[0])
+	all := map[string][]byte{}
+	for _, shape := range Shapes {
+		for name, data := range Files(scheme.Both(tk)[0], shape) {
+			all[shape.ID+"/"+name] = data
+		}
+	}
+	return all
 }
 
 func TestFilesAreValid(t *testing.T) {
 	colour := regexp.MustCompile(`#[0-9a-fA-F]{3,8}`)
 	for name, data := range files(t) {
+		if !strings.HasSuffix(name, ".svg") {
+			continue
+		}
 		ids := map[string]bool{}
 		dec := xml.NewDecoder(bytes.NewReader(data))
 		root := ""
@@ -118,7 +127,15 @@ func TestElementsPlasmaAsksFor(t *testing.T) {
 		"dialogs/background":   {"hint-top-margin", "shadow-hint-bottom-margin"},
 	}
 	all := files(t)
+	for _, shape := range Shapes {
+		wants(t, all, shape.ID+"/", frames, single)
+	}
+}
+
+func wants(t *testing.T, all map[string][]byte, dir string, frames, single map[string][]string) {
+	t.Helper()
 	for name, prefixes := range frames {
+		name = dir + name
 		have := elements(all[name+".svg"])
 		for _, p := range prefixes {
 			for _, part := range parts {
@@ -129,6 +146,7 @@ func TestElementsPlasmaAsksFor(t *testing.T) {
 		}
 	}
 	for name, ids := range single {
+		name = dir + name
 		have := elements(all[name+".svg"])
 		for _, id := range ids {
 			if !slices.Contains(have, id) {
@@ -148,6 +166,52 @@ func TestShadowEndsSoftly(t *testing.T) {
 	for _, s := range stops {
 		if s[1] != "0" {
 			t.Errorf("the shadow stops at %s instead of 0", s[1])
+		}
+	}
+}
+
+// Glass needs a blur behind it: without one the sheets have to be opaque, or nothing on them can be read.
+func TestOnlyAdaIsOfGlass(t *testing.T) {
+	all := files(t)
+	seen := 0
+	for _, shape := range Shapes {
+		glass := shape.ID == "hale-ada"
+		if got := bytes.Contains(all[shape.ID+"/plasmarc"], []byte("[BlurBehindEffect]\nenabled=true")); got != glass {
+			t.Errorf("%s asks for a blur: %v", shape.ID, got)
+		}
+		for _, name := range []string{"dialogs/background", "widgets/tooltip", "widgets/background"} {
+			for _, variant := range []string{"", "solid/", "opaque/", "translucent/"} {
+				data := all[shape.ID+"/"+variant+name+".svg"]
+				center := regexp.MustCompile(`<g id="center"[^\n]*`).Find(data)
+				if center == nil {
+					t.Fatalf("%s/%s%s has no center", shape.ID, variant, name)
+				}
+				seen++
+				if got := bytes.Contains(center, []byte(`fill-opacity="0.8"`)); got != (glass && variant == "translucent/") {
+					t.Errorf("%s/%s%s is translucent: %v", shape.ID, variant, name, got)
+				}
+			}
+		}
+		if !bytes.Contains(all[shape.ID+"/metadata.json"], []byte(`"Id": "`+shape.ID+`"`)) {
+			t.Errorf("%s does not carry its name", shape.ID)
+		}
+	}
+	if seen != len(Shapes)*12 {
+		t.Errorf("%d sheets were looked at", seen)
+	}
+}
+
+// A corner part that is smaller than its radius would draw a broken corner.
+func TestRoundCornersFit(t *testing.T) {
+	for _, shape := range Shapes {
+		for _, s := range []Shadow{{Blur: 40, Down: 12, Radius: shape.Sheet}, {Blur: 14, Down: 4, Radius: shape.Tip}, {Blur: 24, Down: 6, Radius: shape.Sheet}} {
+			var d Doc
+			d.Shadow("shadow-", s)
+			for _, m := range regexp.MustCompile(`<path d="([^"]+)"`).FindAllStringSubmatch(d.body.String(), -1) {
+				if strings.Contains(m[1], "-") {
+					t.Errorf("%s: the shadow of %v leaves its part: %s", shape.ID, s, m[1])
+				}
+			}
 		}
 	}
 }
