@@ -3,7 +3,7 @@ package ink
 import (
 	"encoding/json"
 
-	"github.com/Hale-Linux/theme/tools/tokens"
+	"github.com/HaleLinux/theme/tools/tokens"
 )
 
 type style struct {

@@ -1,8 +1,8 @@
 package style
 
 import (
-	"github.com/Hale-Linux/theme/tools/scheme"
-	"github.com/Hale-Linux/theme/tools/tokens"
+	"github.com/HaleLinux/theme/tools/scheme"
+	"github.com/HaleLinux/theme/tools/tokens"
 )
 
 // Class is a colour class of KSvg with the colour it has at night, for programs that show the files

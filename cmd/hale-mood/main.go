@@ -18,7 +18,7 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/Hale-Linux/theme/tools/gtk"
+	"github.com/HaleLinux/theme/tools/gtk"
 )
 
 // shared is where Hale keeps its own data.

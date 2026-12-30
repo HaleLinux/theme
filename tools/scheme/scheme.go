@@ -6,7 +6,7 @@ import (
 	"bytes"
 	"fmt"
 
-	"github.com/Hale-Linux/theme/tools/tokens"
+	"github.com/HaleLinux/theme/tools/tokens"
 )
 
 // Contrast that text and marks must keep on their background.

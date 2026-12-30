@@ -1,7 +1,7 @@
 package style
 
 import (
-	"github.com/Hale-Linux/theme/tools/scheme"
+	"github.com/HaleLinux/theme/tools/scheme"
 )
 
 // Files draws the whole style. The keys are paths inside the style's directory. What is missing here

@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/Hale-Linux/theme/tools/tokens"
+	"github.com/HaleLinux/theme/tools/tokens"
 )
 
 // Mark is the first line of the file. hale-mood replaces a file that begins with it and no other, so its

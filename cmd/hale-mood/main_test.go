@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Hale-Linux/theme/tools/gtk"
+	"github.com/HaleLinux/theme/tools/gtk"
 )
 
 const (

@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/Hale-Linux/theme/tools/tokens"
+	"github.com/HaleLinux/theme/tools/tokens"
 )
 
 // Tokens returns a library with the colours of both moods and the sizes the QML files need. QML

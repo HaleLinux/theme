@@ -2,8 +2,8 @@
 package ink
 
 import (
-	"github.com/Hale-Linux/theme/tools/scheme"
-	"github.com/Hale-Linux/theme/tools/tokens"
+	"github.com/HaleLinux/theme/tools/scheme"
+	"github.com/HaleLinux/theme/tools/tokens"
 )
 
 // Inks are the colours for one mood, all readable on Paper.

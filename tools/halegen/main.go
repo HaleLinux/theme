@@ -10,13 +10,13 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/Hale-Linux/theme/tools/gtk"
-	"github.com/Hale-Linux/theme/tools/ink"
-	"github.com/Hale-Linux/theme/tools/qml"
-	"github.com/Hale-Linux/theme/tools/scheme"
-	"github.com/Hale-Linux/theme/tools/style"
-	"github.com/Hale-Linux/theme/tools/tokens"
-	"github.com/Hale-Linux/theme/tools/windows"
+	"github.com/HaleLinux/theme/tools/gtk"
+	"github.com/HaleLinux/theme/tools/ink"
+	"github.com/HaleLinux/theme/tools/qml"
+	"github.com/HaleLinux/theme/tools/scheme"
+	"github.com/HaleLinux/theme/tools/style"
+	"github.com/HaleLinux/theme/tools/tokens"
+	"github.com/HaleLinux/theme/tools/windows"
 )
 
 func main() {

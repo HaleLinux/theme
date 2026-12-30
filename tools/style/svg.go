@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/Hale-Linux/theme/tools/tokens"
+	"github.com/HaleLinux/theme/tools/tokens"
 )
 
 // Paint is a colour class of KSvg (without "ColorScheme-") and an opacity.

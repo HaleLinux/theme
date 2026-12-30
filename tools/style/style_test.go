@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Hale-Linux/theme/tools/scheme"
-	"github.com/Hale-Linux/theme/tools/tokens"
+	"github.com/HaleLinux/theme/tools/scheme"
+	"github.com/HaleLinux/theme/tools/tokens"
 )
 
 func files(t *testing.T) map[string][]byte {
